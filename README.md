@@ -1,5 +1,7 @@
 # جوزة — Joosa
 
+> 🌐 **Portfolio:** [see this project in my 3D portfolio](https://thanoon-pro.netlify.app/app/joosa) · [all my work](https://thanoon-pro.netlify.app/)
+
 > Formerly *مولداتنا / moalidaty*. Development rules for agents: [`CLAUDE.md`](CLAUDE.md); roadmap: [`plan.md`](plan.md).
 
 Flutter app for managing electricity-generator subscriptions: subscribers, monthly
