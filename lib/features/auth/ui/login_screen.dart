@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/data/backend.dart';
+import '../../../core/widgets/privacy_policy_link.dart';
 import '../../../core/data/data_source.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/utils/validators.dart';
@@ -84,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _form,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('تسجيل الدخول',
+                  Text(Env.playPreview ? 'معاينة تجريبية' : 'تسجيل الدخول',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: p.textPrimary)),
                   const SizedBox(height: 18),
@@ -105,11 +107,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icons.cloud_off_rounded,
                       color: p.warning,
                       background: p.warningSoft,
-                      text: 'التطبيق غير مربوط بخادم Supabase بعد. يمكنك تجربته بالبيانات التجريبية بالأسفل.',
+                      text: Env.playPreview
+                          ? 'معاينة محلية فقط. لا تدخل بيانات أشخاص حقيقيين؛ التغييرات مؤقتة وتزول عند الخروج. اختر دوراً تجريبياً أدناه بدون تسجيل.'
+                          : 'التطبيق غير مربوط بخادم Supabase بعد. يمكنك تجربته بالبيانات التجريبية بالأسفل.',
                     ),
                     const SizedBox(height: 16),
                   ],
 
+                  if (!Env.playPreview) ...[
                   FieldLabel(_isManager ? 'اسم المولدة' : 'رقم الهاتف'),
                   TextFormField(
                     controller: _identifier,
@@ -163,12 +168,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: _hasServer ? _submit : null,
                       )),
                   const SizedBox(height: 14),
+                  ],
                   Obx(() => OutlinedButton.icon(
                         onPressed: _auth.isLoading.value ? null : () => _auth.startDemo(_kind),
                         icon: const Icon(Icons.play_circle_outline_rounded),
                         label: Text(_isManager ? 'جرّب التطبيق كمدير (بيانات تجريبية)' : 'جرّب التطبيق كعامل (بيانات تجريبية)'),
                       )),
                   const SizedBox(height: 22),
+                  if (!Env.playPreview)
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.verified_user_rounded, size: 18, color: p.success),
                     const SizedBox(width: 6),
@@ -181,6 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ]),
+                  if (Env.playPreview) const PrivacyPolicyLink(),
                 ]),
               ),
             ),

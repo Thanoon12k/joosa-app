@@ -68,8 +68,14 @@ class ReceiptController extends CollectionController<Receipt> {
   // ── Offline queue ─────────────────────────────────────────────────────────
 
   Future<void> loadPending() async {
+    if (ds.isDemo) {
+      pending.clear();
+      return;
+    }
+    final source = ds;
     final gid = _generatorId;
     final all = await LocalCache.readPending();
+    if (!identical(ds, source) || _generatorId != gid) return;
     pending.assignAll(all.where((p) => p.generatorId == gid));
     if (pending.isNotEmpty) _scheduleRetry();
   }
@@ -103,11 +109,13 @@ class ReceiptController extends CollectionController<Receipt> {
   }
 
   Future<void> removePending(String localId) async {
+    if (ds.isDemo) return;
     pending.removeWhere((p) => p.localId == localId);
     await _persistPending();
   }
 
   Future<void> _persistPending() async {
+    if (ds.isDemo) return;
     // Keep other generators' queued receipts (another account on this device).
     final others = (await LocalCache.readPending()).where((p) => p.generatorId != _generatorId);
     await LocalCache.savePending([...others, ...pending]);

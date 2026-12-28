@@ -38,7 +38,10 @@ class _ReceiptDetailSheetState extends State<_ReceiptDetailSheet> {
   String? _busy;
 
   Receipt get r => widget.receipt;
-  String get _generatorName => _auth.profile.value?.generatorName ?? 'جوزة';
+  String get _generatorName {
+    final name = _auth.profile.value?.generatorName ?? 'جوزة';
+    return _auth.isDemo ? 'معاينة فقط - $name' : name;
+  }
 
   Future<void> _run(String key, Future<void> Function() action) async {
     setState(() => _busy = key);

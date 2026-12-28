@@ -45,6 +45,12 @@ project, for showing the app to customers). Demo logins: `مولدة الكرخ`
 `test1234`, worker `07720000001` / `worker123`. For real customers, create a
 dedicated project and pass its URL/key with `--dart-define-from-file`.
 
+## Public Google Play preview (not a customer build)
+
+The public preview is deliberately serverless, with in-memory sample data only. Use `flutter build appbundle --dart-define-from-file=env/play-preview.json`. The flag disables all Supabase initialization and sign-in even if other environment defines are passed. Manager and worker demos are available without credentials or personal information; exiting resets changes. Receipts are marked as preview. The preview is not a way to store real subscription or customer records. Private managed deployments keep their existing Supabase configuration. A production-connected Play release would require a dedicated backend with verified tenant isolation, account/data deletion, and a new privacy review.
+
+[Preview privacy policy](https://thanoon12k.github.io/app-privacy-policies/joosa/).
+
 ## Backend (Supabase)
 
 Everything lives in [`supabase/`](supabase):
