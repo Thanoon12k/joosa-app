@@ -71,6 +71,10 @@ class AuthController extends GetxController {
   }
 
   Future<void> signIn(LoginKind kind, String identifier, String password) async {
+    if (!_backend.hasRemote) {
+      errorMessage.value = 'هذه النسخة للمعاينة فقط، اختر الدور التجريبي';
+      return;
+    }
     _backend.useRemote();
     await _start(() => _ds.signIn(kind, identifier, password));
   }
@@ -127,12 +131,14 @@ class AuthController extends GetxController {
   }
 
   Future<void> _endSession({String? message}) async {
+    final wasDemo = isDemo;
     profile.value = null;
     Get.find<SubscriberController>().clear();
     Get.find<BudgetController>().clear();
     Get.find<ReceiptController>().clear();
     Get.find<WorkerController>().clear();
-    await LocalCache.clearSession();
+    // A demo never owns a saved cloud profile or a real offline queue.
+    if (!wasDemo) await LocalCache.clearSession();
     _backend.useRemote();
     errorMessage.value = message ?? '';
     Get.offAllNamed(AppRoutes.login);

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:joosa/main.dart';
+import 'package:joosa/core/config/env.dart';
+import 'package:joosa/core/data/backend.dart';
+import 'package:joosa/features/auth/controllers/auth_controller.dart';
+import 'package:joosa/features/receipts/controllers/receipt_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Runs the whole app on the demo data (no Supabase configured in tests).
@@ -29,8 +33,34 @@ void main() {
 
   testWidgets('starts on the login screen when no session exists', (tester) async {
     await boot(tester);
-    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.text(Env.playPreview ? 'معاينة تجريبية' : 'تسجيل الدخول'), findsOneWidget);
     expect(find.text('مدير المولدة'), findsOneWidget);
+  });
+
+  testWidgets('public preview cannot sign into a remote backend or see cached receipts', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'pending_receipts_v1': '[]',
+      'cache_v1_profile': '{"generator_id":1}',
+    });
+    await boot(tester);
+    expect(Get.find<Backend>().hasRemote, isFalse);
+    if (Env.playPreview) {
+      expect(Env.hasSupabase, isFalse);
+      expect(Env.supabaseUrl, isEmpty);
+      expect(Env.supabaseKey, isEmpty);
+      expect(find.text('سياسة الخصوصية'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+    }
+    await tester.tap(find.textContaining('جرّب التطبيق كمدير'));
+    await frames(tester);
+    expect(Get.find<ReceiptController>().pending, isEmpty);
+    final auth = Get.find<AuthController>();
+    await auth.logout();
+    await frames(tester);
+    final prefs = await SharedPreferences.getInstance();
+    // A preview must not silently delete prior private deployment data.
+    expect(prefs.getString('cache_v1_profile'), '{"generator_id":1}');
+    expect(prefs.getString('pending_receipts_v1'), '[]');
   });
 
   testWidgets('demo manager reaches the dashboard and every tab', (tester) async {

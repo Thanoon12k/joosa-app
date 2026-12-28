@@ -9,6 +9,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/controls.dart';
 import '../../../core/widgets/feedback.dart';
+import '../../../core/widgets/privacy_policy_link.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../receipts/controllers/receipt_controller.dart';
 import '../../receipts/ui/pending_receipts_screen.dart';
@@ -78,7 +79,7 @@ class ProfileScreen extends StatelessWidget {
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
-              ListTile(
+              if (!auth.isDemo) ListTile(
                 leading: IconTile(icon: Icons.password_rounded, color: p.primary, background: p.primarySoft, size: 38),
                 title: const Text('تغيير كلمة المرور', style: TextStyle(fontWeight: FontWeight.w700)),
                 trailing: Icon(Icons.chevron_left_rounded, color: p.textMuted),
@@ -100,20 +101,24 @@ class ProfileScreen extends StatelessWidget {
             options: const [(ThemeMode.light, 'فاتح'), (ThemeMode.dark, 'داكن'), (ThemeMode.system, 'تلقائي')],
             onChanged: theme.setMode,
           ),
+          if (Env.playPreview) ...[
+            const PrivacyPolicyLink(),
+            const Text('لا يوجد حساب حقيقي. مسح بيانات المعاينة مؤقتاً يتم بالخروج؛ احذف إعدادات التطبيق والملفات المحلية من إعدادات الجهاز.'),
+          ],
           const SizedBox(height: 28),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: p.danger, side: BorderSide(color: p.dangerSoft)),
             onPressed: () async {
               final ok = await confirmAction(
-                title: 'تسجيل الخروج',
-                message: 'هل تريد تسجيل الخروج من التطبيق؟',
+                title: auth.isDemo ? 'مسح بيانات المعاينة والخروج' : 'تسجيل الخروج',
+                message: auth.isDemo ? 'سيتم التخلص من تغييرات هذه الجلسة التجريبية. هل تريد المتابعة؟' : 'هل تريد تسجيل الخروج من التطبيق؟',
                 confirm: 'خروج',
                 destructive: true,
               );
               if (ok) await auth.logout();
             },
             icon: const Icon(Icons.logout_rounded),
-            label: const Text('تسجيل الخروج'),
+            label: Text(auth.isDemo ? 'مسح بيانات المعاينة والخروج' : 'تسجيل الخروج'),
           ),
           const SizedBox(height: 16),
           Center(

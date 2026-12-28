@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/widgets/controls.dart';
 import '../../receipts/controllers/receipt_controller.dart';
+import '../../auth/controllers/auth_controller.dart';
 import '../../receipts/ui/pending_receipts_screen.dart';
 import 'home_shell.dart';
 
@@ -35,6 +36,9 @@ class TabHeader extends StatelessWidget {
         if (leading != null) ...[leading!, const SizedBox(width: 12)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            if (Get.find<AuthController>().isDemo)
+              Text('معاينة تجريبية — لا تستخدم بيانات حقيقية',
+                  style: TextStyle(fontSize: 11, color: p.warning)),
             if (subtitle != null)
               Text(subtitle!,
                   maxLines: 1,

@@ -10,7 +10,7 @@ import 'supabase_data_source.dart';
 class Backend extends GetxService {
   /// [demoOnly] runs without any server (tests).
   Backend({DataSource? remote, bool demoOnly = false})
-      : _remote = demoOnly ? null : remote ?? (Env.hasSupabase ? SupabaseDataSource() : null);
+      : _remote = (demoOnly || Env.playPreview) ? null : remote ?? (Env.hasSupabase ? SupabaseDataSource() : null);
 
   final DataSource? _remote;
   DataSource? _demo;
@@ -23,7 +23,7 @@ class Backend extends GetxService {
   DataSource useDemo() => _active = _demo ??= DemoDataSource();
 
   void useRemote() {
-    if (_remote != null) _active = _remote;
     _demo = null; // a fresh demo next time
+    _active = _remote ?? (_demo = DemoDataSource());
   }
 }
