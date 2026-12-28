@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:joosa/main.dart';
 import 'package:joosa/core/config/env.dart';
 import 'package:joosa/core/data/backend.dart';
+import 'package:joosa/core/data/demo_data_source.dart';
 import 'package:joosa/features/auth/controllers/auth_controller.dart';
 import 'package:joosa/features/receipts/controllers/receipt_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,13 +39,15 @@ void main() {
   });
 
   testWidgets('public preview cannot sign into a remote backend or see cached receipts', (tester) async {
+    const priorPending = '[{"local_id":"synthetic-pending","generator_id":1,"input":{"subscriber_id":1,"worker_id":null,"year":2026,"month":12,"amber_price":1000,"amount_paid":1000,"notes":"synthetic"},"subscriber_name":"Synthetic prior user","subscriber_circuit":"A-01","created_at":"2026-12-29T00:00:00Z"}]';
     SharedPreferences.setMockInitialValues({
-      'pending_receipts_v1': '[]',
+      'pending_receipts_v1': priorPending,
       'cache_v1_profile': '{"generator_id":1}',
     });
     await boot(tester);
     expect(Get.find<Backend>().hasRemote, isFalse);
     if (Env.playPreview) {
+      expect(Backend(remote: DemoDataSource()).hasRemote, isFalse);
       expect(Env.hasSupabase, isFalse);
       expect(Env.supabaseUrl, isEmpty);
       expect(Env.supabaseKey, isEmpty);
@@ -60,7 +63,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     // A preview must not silently delete prior private deployment data.
     expect(prefs.getString('cache_v1_profile'), '{"generator_id":1}');
-    expect(prefs.getString('pending_receipts_v1'), '[]');
+    expect(prefs.getString('pending_receipts_v1'), priorPending);
   });
 
   testWidgets('demo manager reaches the dashboard and every tab', (tester) async {
